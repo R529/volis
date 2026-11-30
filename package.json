@@ -1,11 +1,10 @@
 {
   "name": "volis",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "A thinking workspace for Canvas: board gallery, semantic connections, outline, Markdown export and AI.",
   "main": "main.js",
   "scripts": {
-    "dev": "node esbuild.config.mjs",
-    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+    "build": "node build/build.js"
   },
   "keywords": [],
   "author": "Lak",
