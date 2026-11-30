@@ -10,6 +10,8 @@ Everything stays local except the requests you explicitly send to your own AI pr
 
 **Board gallery**
 - One wall for every board in your folder, with live miniature covers drawn from the real nodes and lines.
+- Boards are grouped by their folder in the file tree; move a board between folders directly from the gallery, and the group updates immediately.
+- Per-board colour tints with automatic colour assignment, plus a favourites (star) filter for the boards you reach for most.
 - Search across board titles and text on the board, sort by created / modified / name, multi-select and batch delete.
 - New boards are created inside the folder, so the gallery and the file tree never disagree; opening a board reuses its existing tab.
 
@@ -70,25 +72,20 @@ For large boards, a model with a 200K+ context window is recommended. The AI pan
 
 ```
 npm install
-npm run build     # type-check + production bundle
-npm run dev       # watch mode
+npm run build     # regenerate main.js, styles.css and versions.json
 ```
 
-The build writes `main.js` at the repository root. Source lives in `src/`:
+`main.js` is generated from `vendor/volis-board-core.js`, and `styles.css` from
+`build/volis-board.css`. Edit those sources and run `npm run build`; never edit
+the generated files by hand. The old TypeScript tree in `src/` is kept for
+historical reference only (up to 0.6.2) and is no longer part of the build.
 
 ```
-src/
-  main.ts              entry point, ribbon icon, commands, events
-  settings.ts          settings model and migration
-  settingsTab.ts       settings UI
-  types.ts             shared types
-  parse/               block-reference parsing and location
-  store/               card reads and writes
-  canvas/              node index, badges, sync, actions, context menu
-  board/               board view, storage, insert search, card writer
-  workbench/           board gallery: view, data, config, styles
-  ai/                  provider protocols, capability presets, token budgeting
-  ui/                  modals and inline editors
+vendor/
+  volis-board-core.js  maintained plugin source: board view, gallery, AI, settings
+build/
+  build.js             copies the core to main.js and writes styles/versions
+  volis-board.css      maintained stylesheet
 ```
 
 ## Design constraints
