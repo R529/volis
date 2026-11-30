@@ -1,0 +1,5128 @@
+.volis-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-size: 10px;
+  line-height: 1.2;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--background-primary);
+  color: var(--text-faint);
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+  z-index: 50;
+  white-space: nowrap;
+  transition: opacity 120ms ease;
+}
+
+.canvas-node:hover .volis-badge {
+  opacity: 0.95;
+  color: var(--text-muted);
+}
+
+.volis-badge.is-stale {
+  color: var(--text-error);
+  opacity: 0.9;
+}
+
+.volis-editor-modal .volis-editor-meta {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.volis-editor-modal textarea.volis-editor-input {
+  width: 100%;
+  min-height: 180px;
+  resize: vertical;
+  font-family: var(--font-text);
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
+}
+
+.volis-editor-modal .volis-editor-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.volis-preview {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  white-space: pre-wrap;
+}
+
+.volis-inline {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  background: var(--canvas-background, var(--background-primary));
+  border: none;
+  border-radius: inherit;
+  box-shadow: none;
+}
+
+.volis-inline-input,
+.volis-inline-input:focus,
+.volis-inline-input:focus-visible {  flex: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
+  overflow: auto;
+  resize: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Keep the selected look while editing: the canvas swaps the node into an
+   editing state whose border is thinner and paler than the selected one. */
+.canvas-node.volis-editing .canvas-node-container {
+  border-width: 2px !important;
+  border-color: var(--interactive-accent) !important;
+}
+
+.canvas-node.volis-editing {
+  --canvas-node-border-width: 2px;
+  --canvas-node-border-color: var(--interactive-accent);
+}
+/* ── Card board view ─────────────────────────────────── */
+
+.volis-board-host {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.volis-board {
+  --volis-bg: var(--volis-board-bg, #f7f6f2);
+  --volis-dot: var(--volis-board-dot, #d9d5cc);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--volis-bg);
+  background-image: radial-gradient(circle, var(--volis-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  cursor: default;
+  touch-action: none;
+}
+
+.volis-board.is-panning {
+  cursor: grabbing;
+}
+
+.volis-board.is-dragging-node {
+  cursor: grabbing;
+}
+
+.volis-board.is-drop-target::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px dashed var(--interactive-accent);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.volis-world.is-loading {
+  visibility: hidden;
+}
+
+.volis-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.volis-bnode {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 46px;
+  padding: 8px 10px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+  color: var(--text-normal);
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
+  z-index: 2;
+  cursor: grab;
+  user-select: none;
+}
+
+.volis-bnode:hover {
+  border-color: var(--background-modifier-border-hover);
+}
+
+.volis-bnode.is-selected {
+  border-color: var(--interactive-accent);
+  /* border-box keeps the node size fixed when the border thickens. */
+  border-width: 2.5px;
+  box-shadow: 0 0 0 1px var(--interactive-accent), 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.volis-bnode.is-file {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.volis-bnode-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.volis-bnode-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.volis-bnode-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.volis-bnode-body::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-clip: padding-box;
+  background-color: var(--background-modifier-border-hover);
+}
+
+.volis-bnode-body::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-faint);
+}
+
+.volis-bnode-body .markdown-rendered {
+  background: transparent;
+  padding: 0;
+}
+
+.volis-bnode-body p:first-child {
+  margin-top: 0;
+}
+
+.volis-bnode-body p:last-child {
+  margin-bottom: 0;
+}
+
+.volis-bnode-meta {
+  flex: 0 0 auto;
+  margin: 2px 0 -5px;
+  color: var(--text-faint);
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.volis-bnode-placeholder {
+  color: var(--text-faint);
+  font-size: 12px;
+  padding: 4px 0;
+}
+
+.volis-bnode-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: none;
+  pointer-events: none;
+}
+
+.volis-bnode.is-doc {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 90px;
+}
+
+.volis-bnode-doc-icon {
+  color: var(--text-faint);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.volis-bnode-doc-name {
+  font-size: 13px;
+  color: var(--text-normal);
+  word-break: break-all;
+}
+
+.volis-board-toolbar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-primary);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.volis-board-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.volis-board-btn:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.volis-board-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.volis-board-btn:disabled:hover {
+  background: var(--background-primary);
+  color: var(--text-muted);
+}
+
+.volis-board-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.volis-board-sep {
+  height: 1px;
+  margin: 2px 5px;
+  background: var(--background-modifier-border);
+}
+
+.volis-board-zoom {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 5;
+  color: var(--text-faint);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.volis-board-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  color: var(--text-faint);
+  font-size: 13px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.volis-board-hint.is-hidden {
+  display: none;
+}
+
+/* ── Board extras ────────────────────────────────────── */
+
+.volis-select-box {
+  position: absolute;
+  z-index: 4;
+  border: 1px solid var(--interactive-accent);
+  border-radius: 2px;
+  background: rgba(120, 130, 140, 0.1);
+  pointer-events: none;
+}
+
+.volis-board.is-space {
+  cursor: grab;
+}
+
+.volis-board.is-space.is-panning {
+  cursor: grabbing;
+}
+
+.volis-board-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 18px 26px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  background: var(--background-primary);
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+}
+
+.volis-hint-title {
+  margin-bottom: 6px;
+  color: var(--text-normal);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.volis-hint-sub {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.volis-bnode.is-file.is-doc-text {
+  padding: 14px 16px;
+  overflow: hidden;
+  background: var(--background-primary);
+}
+
+.volis-media-modal {
+  width: min(90vw, 1100px);
+  height: min(85vh, 820px);
+}
+
+.volis-media-modal .modal-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100% - 46px);
+}
+
+.volis-media-image,
+.volis-media-video,
+.volis-media-pdf {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border: none;
+}
+
+.volis-media-pdf {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Selection frame & media extras ──────────────────── */
+
+.volis-selection-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  border: 2px solid var(--interactive-accent);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.volis-selection-frame::before,
+.volis-selection-frame::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--interactive-accent);
+  border-radius: 50%;
+  background: var(--background-primary);
+}
+
+.volis-selection-frame::before {
+  left: -6px;
+  top: -6px;
+}
+
+.volis-selection-frame::after {
+  right: -6px;
+  bottom: -6px;
+}
+
+.volis-selection-frame.is-hidden {
+  display: none;
+}
+
+.volis-bnode.is-doc-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.volis-bnode-doc-head {
+  flex: 0 0 auto;
+  margin-bottom: 6px;
+  color: var(--inline-title-color, var(--text-normal));
+  font-family: var(--inline-title-font, var(--font-text));
+  font-size: var(--inline-title-size, 1.15em);
+  font-weight: var(--inline-title-weight, 700);
+  line-height: 1.25;
+}
+
+.volis-bnode-doc-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  font-size: var(--font-text-size, 16px);
+  line-height: var(--line-height-normal, 1.6);
+}
+
+.volis-bnode-doc-body h1 {
+  margin: 0.3em 0 0.4em;
+  font-size: 1.45em;
+  line-height: 1.25;
+}
+
+.volis-bnode-doc-body h2 {
+  margin: 0.3em 0 0.4em;
+  font-size: 1.3em;
+  line-height: 1.25;
+}
+
+.volis-bnode-doc-body h3 {
+  margin: 0.3em 0 0.4em;
+  font-size: 1.15em;
+  line-height: 1.3;
+}
+
+.volis-bnode-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.volis-bnode-play::before {
+  content: "";
+  margin-left: 4px;
+  border-left: 13px solid #fff;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+}
+
+
+.volis-bnode.is-playing {
+  cursor: default;
+}
+
+.volis-bnode.is-playing .volis-bnode-media {
+  pointer-events: auto;
+}
+
+.volis-bnode-play.is-hidden {
+  display: none;
+}
+
+.volis-inline-host {
+  position: relative;
+}
+
+.volis-md-editor {
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+}
+
+.volis-md-title {
+  flex: 0 0 auto;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.volis-md-title.inline-title {
+  color: var(--inline-title-color, var(--h1-color, var(--text-normal)));
+  font-family: var(--inline-title-font, var(--font-text));
+  font-size: var(--inline-title-size, var(--h1-size, 1.8em));
+  font-weight: var(--inline-title-weight, var(--h1-weight, 700));
+  line-height: var(--inline-title-line-height, 1.2);
+}
+
+.volis-md-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 !important;
+  font-family: var(--font-text) !important;
+  font-size: var(--font-text-size) !important;
+  line-height: var(--line-height-normal) !important;
+}
+
+.volis-bnode-media {
+  transition: opacity 140ms ease;
+}
+
+.volis-bnode-media.is-loading {
+  opacity: 0;
+}
+
+/* ── Node toolbar ────────────────────────────────────── */
+
+.volis-node-toolbar {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.volis-node-toolbar.is-hidden {
+  display: none;
+}
+
+.volis-tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.volis-tool-btn:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.volis-tool-btn.is-danger:hover {
+  background: rgba(214, 78, 78, 0.12);
+  color: var(--text-error);
+}
+
+.volis-tool-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.volis-tool-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.volis-tool-btn:disabled:hover {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+/* The header bar of a board tab uses the same paper colour as the canvas,
+   without touching any of its borders or controls. */
+.volis-board-leaf {
+  --volis-board-bg: #f7f6f2;
+  --volis-board-dot: #d9d5cc;
+}
+
+.theme-dark .volis-board-leaf {
+  /* Same source as the canvas, otherwise the header shows a seam. */
+  --volis-board-bg: var(--background-secondary, #232628);
+  --volis-board-dot: var(--background-modifier-border, #3c4046);
+}
+
+.volis-board-leaf,
+.volis-board-leaf .view-header,
+.volis-board-leaf .view-header-title-container,
+.volis-board-leaf .view-header-nav-buttons,
+.volis-board-leaf .view-content {
+  background-color: var(--volis-board-bg) !important;
+}
+
+
+/* ── Resize handle ───────────────────────────────────── */
+
+.volis-resize-handle {
+  position: absolute;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.volis-bnode.is-selected .volis-resize-handle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* corners: visible dots */
+.volis-resize-handle[data-dir="nw"],
+.volis-resize-handle[data-dir="ne"],
+.volis-resize-handle[data-dir="sw"],
+.volis-resize-handle[data-dir="se"] {
+  width: 12px;
+  height: 12px;
+  border: none;
+  background: transparent;
+}
+
+.volis-resize-handle[data-dir="nw"] {
+  left: 1px;
+  top: 1px;
+  cursor: nwse-resize;
+}
+
+.volis-resize-handle[data-dir="ne"] {
+  right: 1px;
+  top: 1px;
+  cursor: nesw-resize;
+}
+
+.volis-resize-handle[data-dir="sw"] {
+  left: 1px;
+  bottom: 1px;
+  cursor: nesw-resize;
+}
+
+.volis-resize-handle[data-dir="se"] {
+  right: 1px;
+  bottom: 1px;
+  cursor: nwse-resize;
+}
+
+/* edges: invisible hit strips */
+.volis-resize-handle[data-dir="n"],
+.volis-resize-handle[data-dir="s"] {
+  left: 12px;
+  right: 12px;
+  height: 7px;
+  cursor: ns-resize;
+}
+
+.volis-resize-handle[data-dir="n"] {
+  top: 0;
+}
+
+.volis-resize-handle[data-dir="s"] {
+  bottom: 0;
+}
+
+.volis-resize-handle[data-dir="w"],
+.volis-resize-handle[data-dir="e"] {
+  top: 12px;
+  bottom: 12px;
+  width: 7px;
+  cursor: ew-resize;
+}
+
+.volis-resize-handle[data-dir="w"] {
+  left: 0;
+}
+
+.volis-resize-handle[data-dir="e"] {
+  right: 0;
+}
+
+.volis-board.is-resizing,
+.volis-board.is-resizing .volis-bnode {
+  cursor: default;
+}
+
+/* ── Connections ─────────────────────────────────────── */
+
+.volis-edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.volis-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 18px;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.volis-edge {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 2.6px;
+  pointer-events: none;
+}
+
+.volis-edge-group:hover .volis-edge {
+  stroke: var(--text-muted);
+}
+
+.volis-edge-group.is-selected .volis-edge {
+  stroke: var(--interactive-accent);
+  stroke-width: 3.6px;
+}
+
+.volis-edge.is-preview {
+  stroke: var(--interactive-accent);
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+
+/* Label chip on the line's midpoint. A plate in the card colour with a hairline
+   border, so the stroke reads as interrupted behind the text instead of cutting
+   through it, and the chip reads as a chip on the canvas in either theme. Size
+   and radius are set as attributes from the text metrics in BoardView.ts. */
+.volis-edge-label-bg {
+  fill: var(--background-primary);
+  stroke: var(--background-modifier-border);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: all;
+  cursor: pointer;
+  transition: stroke 120ms ease;
+}
+
+/* Font comes from BoardView.ts (inline `font`), because the chip width is
+   measured from that exact spec; only paint lives here. */
+.volis-edge-label {
+  fill: var(--text-muted);
+  pointer-events: all;
+  cursor: pointer;
+  user-select: none;
+  transition: fill 120ms ease;
+}
+
+.volis-edge-label.is-relation {
+  fill: var(--text-faint);
+}
+
+.volis-edge-group:hover .volis-edge-label-bg,
+.volis-edge-group.is-selected .volis-edge-label-bg {
+  stroke: var(--interactive-accent);
+}
+
+.volis-edge-group:hover .volis-edge-label,
+.volis-edge-group.is-selected .volis-edge-label {
+  fill: var(--text-normal);
+}
+
+/* Inline label input, anchored in world space on the line itself. BoardView
+   owns the transform (it cancels the board zoom so the field stays readable). */
+.volis-edge-label-editor {
+  position: absolute;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transform: translate(-50%, -50%);
+}
+
+.volis-edge-relation-select {
+  box-sizing: border-box;
+  width: 220px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-family: var(--font-interface);
+  font-size: 13px;
+  outline: none;
+}
+
+.volis-edge-relation-select:focus {
+  border-color: var(--interactive-accent);
+}
+
+.volis-edge-label-input {
+  box-sizing: border-box;
+  width: 220px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--interactive-accent);
+  border-radius: 10px;
+  background: var(--background-primary);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  color: var(--text-normal);
+  font-family: var(--font-interface);
+  font-size: 14px;
+  text-align: center;
+  outline: none;
+}
+
+.volis-edge-label-input::placeholder {
+  color: var(--text-faint);
+}
+
+.volis-port {
+  position: absolute;
+  z-index: 5;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--background-primary);
+  border-radius: 50%;
+  background: var(--interactive-accent);
+  opacity: 0;
+  cursor: crosshair;
+  transform: translate(-50%, -50%);
+  transition: opacity 100ms ease;
+}
+
+.volis-port.is-top {
+  left: 50%;
+  top: 0;
+}
+
+.volis-port.is-bottom {
+  left: 50%;
+  top: 100%;
+}
+
+.volis-port.is-left {
+  left: 0;
+  top: 50%;
+}
+
+.volis-port.is-right {
+  left: 100%;
+  top: 50%;
+}
+
+.volis-bnode:hover .volis-port,
+.volis-bnode.is-link-target .volis-port {
+  opacity: 1;
+}
+
+.volis-board.is-linking {
+  cursor: crosshair;
+}
+
+/* Larger grab area around each connection dot, invisibly. */
+.volis-port::before {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  border-radius: 50%;
+}
+
+/* ── Insert panel ────────────────────────────────────── */
+
+.volis-insert-panel {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: 328px;
+  max-height: 340px;
+  overflow: hidden;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  background: var(--background-primary);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}
+
+.volis-insert-head {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.volis-insert-head-icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  color: var(--text-faint);
+}
+
+.volis-insert-head-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.volis-insert-input {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 22px;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-normal);
+  font-size: 13.5px;
+  outline: none !important;
+}
+
+.volis-insert-input:focus {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.volis-insert-input::placeholder {
+  color: var(--text-faint);
+}
+
+.volis-insert-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 5px;
+}
+
+.volis-insert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.volis-insert-item:hover {
+  background: var(--background-modifier-hover);
+}
+
+.volis-insert-item.is-active {
+  background: var(--background-modifier-hover);
+  box-shadow: inset 2px 0 0 var(--interactive-accent);
+}
+
+.volis-insert-item-icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 18px;
+  color: var(--text-faint);
+}
+
+.volis-insert-item.is-active .volis-insert-item-icon {
+  color: var(--interactive-accent);
+}
+
+.volis-insert-item-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.volis-insert-item-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.volis-insert-title {
+  overflow: hidden;
+  color: var(--text-normal);
+  font-size: 13px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volis-insert-sub {
+  margin-top: 1px;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volis-insert-foot {
+  flex: 0 0 auto;
+  padding: 6px 12px 8px;
+  border-top: 1px solid var(--background-modifier-border);
+  color: var(--text-faint);
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+}
+
+/* ── Colour swatches ─────────────────────────────────── */
+
+.volis-color-pop {
+  position: absolute;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 9px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9px;
+  background: var(--background-primary);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+
+.volis-swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 50%;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.volis-swatch[data-color="red"] {
+  background: #d9534f;
+}
+
+.volis-swatch[data-color="orange"] {
+  background: #e08a2e;
+}
+
+.volis-swatch[data-color="yellow"] {
+  background: #c9a227;
+}
+
+.volis-swatch[data-color="green"] {
+  background: #639922;
+}
+
+.volis-swatch[data-color="teal"] {
+  background: #1d9e75;
+}
+
+.volis-swatch[data-color="blue"] {
+  background: #378add;
+}
+
+.volis-swatch[data-color="purple"] {
+  background: #7f77dd;
+}
+
+.volis-swatch:hover {
+  transform: scale(1.12);
+}
+
+.volis-swatch.is-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text-faint);
+}
+
+.volis-swatch.is-clear svg {
+  width: 12px;
+  height: 12px;
+}
+
+.volis-swatch.is-custom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-color: var(--background-modifier-border);
+  background: conic-gradient(
+    from 90deg,
+    #f87171,
+    #fbbf24,
+    #a3e635,
+    #34d399,
+    #38bdf8,
+    #818cf8,
+    #c084fc,
+    #f87171
+  );
+  cursor: pointer;
+}
+
+.volis-swatch.is-custom:hover {
+  transform: scale(1.12);
+}
+
+.volis-swatch.is-custom input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ── Edge toolbar ────────────────────────────────────── */
+
+.volis-edge-toolbar {
+  position: absolute;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-primary);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.volis-edge-toolbar.is-hidden {
+  display: none;
+}
+
+.volis-edge-dot {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 50%;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.volis-edge-dot:hover {
+  transform: scale(1.12);
+}
+
+.volis-edge-dot.is-custom {
+  overflow: hidden;
+  border-color: var(--background-modifier-border);
+  background: conic-gradient(
+    from 90deg,
+    #f87171,
+    #fbbf24,
+    #a3e635,
+    #34d399,
+    #38bdf8,
+    #818cf8,
+    #c084fc,
+    #f87171
+  );
+}
+
+.volis-edge-dot.is-custom input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.volis-edge-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 2px;
+  background: var(--background-modifier-border);
+}
+
+.volis-rename-input {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+/* ── Groups ──────────────────────────────────────────── */
+
+.volis-bnode.is-group {
+  z-index: 0;
+  padding: 0;
+  background: rgba(120, 130, 140, 0.05);
+  border: 1.5px dashed var(--background-modifier-border-hover);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.volis-bnode.is-group:hover {
+  border-color: var(--text-faint);
+}
+
+.volis-bnode.is-group.is-selected {
+  border-color: var(--interactive-accent);
+}
+
+.volis-group-label {
+  position: absolute;
+  top: -21px;
+  left: 10px;
+  box-sizing: border-box;
+  width: 176px;
+  max-width: calc(100% - 20px);
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--volis-board-bg, var(--background-primary));
+  box-shadow: none;
+  color: var(--group-tint, var(--text-muted));
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 32px;
+  outline: none;
+  cursor: text;
+}
+
+.volis-group-label:hover {
+  border-color: var(--background-modifier-border);
+}
+
+.volis-group-label:focus {
+  border-color: var(--interactive-accent);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.volis-bnode.is-dimmed {
+  opacity: 0.25;
+  transition: opacity 220ms ease;
+}
+
+.volis-board.is-focusing .volis-edges {
+  opacity: 0.2;
+  transition: opacity 220ms ease;
+}
+
+.volis-bnode.is-flash {
+  z-index: 4;
+  animation: volis-flash 700ms ease-in-out 2;
+}
+
+@keyframes volis-flash {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--interactive-accent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px var(--interactive-accent),
+      0 0 22px var(--interactive-accent);
+  }
+}
+
+.volis-insert-empty {
+  padding: 18px 12px;
+  color: var(--text-faint);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ── Align palette ───────────────────────────────────── */
+
+.volis-align-pop {
+  position: absolute;
+  z-index: 15;
+  display: grid;
+  grid-template-columns: repeat(4, 30px);
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9px;
+  background: var(--background-primary);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+
+.volis-guide {
+  stroke: var(--interactive-accent);
+  stroke-width: 1.8px;
+  stroke-dasharray: 5 4;
+  opacity: 1;
+  pointer-events: none;
+  /* Keep the line one and a half screen pixels at every zoom level. */
+  vector-effect: non-scaling-stroke;
+}
+
+/* ── Minimap ─────────────────────────────────────────── */
+
+.volis-minimap {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 6;
+  box-sizing: border-box;
+  width: 152px;
+  height: 102px;
+  padding: 4px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9px;
+  background: var(--background-primary);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+
+.volis-minimap.is-hidden {
+  display: none;
+}
+
+.volis-minimap-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+
+.volis-mini-node {
+  fill: var(--background-modifier-border);
+  stroke: none;
+}
+
+.volis-mini-node.is-card {
+  fill: #b9b4a8;
+}
+
+.volis-mini-node.is-text {
+  fill: #c9c4b8;
+}
+
+.volis-mini-node.is-file {
+  fill: #a8a49a;
+}
+
+.volis-mini-node.is-group {
+  fill: transparent;
+  stroke: var(--background-modifier-border-hover);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.volis-mini-view {
+  fill: var(--interactive-accent);
+  fill-opacity: 0.12;
+  stroke: var(--interactive-accent);
+  stroke-width: 2;
+}
+
+/* ── AI panel ────────────────────────────────────────── */
+
+.volis-ai-panel {
+  position: absolute;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: 580px;
+  height: 540px;
+  overflow: hidden;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 14px;
+  background: var(--background-primary);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.18);
+}
+
+.volis-ai-panel.is-expanded {
+  left: 10% !important;
+  top: 7% !important;
+  width: 80%;
+  height: 86%;
+}
+
+.volis-ai-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 10px 14px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.volis-ai-head-icon {
+  display: flex;
+  align-items: center;
+  color: var(--interactive-accent);
+}
+
+.volis-ai-head-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.volis-ai-head-title {
+  color: var(--text-normal);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.volis-ai-head-model {
+  overflow: hidden;
+  max-width: 130px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volis-ai-head-spacer {
+  flex: 1 1 auto;
+}
+
+.volis-ai-chip {
+  padding: 3px 9px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.volis-ai-chip:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.volis-ai-head-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.volis-ai-head-btn:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.volis-ai-head-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.volis-ai-stream {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 14px 6px;
+}
+
+.volis-ai-msg {
+  display: flex;
+  margin-bottom: 12px;
+}
+
+.volis-ai-msg.is-user {
+  justify-content: flex-end;
+}
+
+.volis-ai-msg.is-ai {
+  justify-content: flex-start;
+}
+
+.volis-ai-bubble {
+  max-width: 90%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.is-user .volis-ai-bubble {
+  border-bottom-right-radius: 3px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.is-ai .volis-ai-bubble {
+  border: 1px solid var(--background-modifier-border);
+  border-bottom-left-radius: 3px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+}
+
+.volis-ai-bubble.is-md {
+  white-space: normal;
+}
+
+.volis-ai-bubble.is-md p {
+  margin: 0 0 0.5em;
+}
+
+.volis-ai-bubble.is-md p:last-child {
+  margin-bottom: 0;
+}
+
+.volis-ai-bubble.is-md h1,
+.volis-ai-bubble.is-md h2,
+.volis-ai-bubble.is-md h3 {
+  margin: 0.5em 0 0.35em;
+  color: var(--text-normal);
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+.volis-ai-bubble.is-md ul,
+.volis-ai-bubble.is-md ol {
+  margin: 0.3em 0;
+  padding-left: 1.3em;
+}
+
+.volis-ai-bubble.is-error {
+  border-color: var(--background-modifier-error);
+  background: var(--background-modifier-error);
+  color: var(--text-error);
+}
+
+.volis-ai-bubble.is-pending {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 14px;
+}
+
+.volis-ai-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  animation: volis-ai-blink 1.2s ease-in-out infinite;
+}
+
+.volis-ai-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.volis-ai-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes volis-ai-blink {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+.volis-ai-empty-hint {
+  padding: 8px 4px;
+  color: var(--text-faint);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.volis-ai-compose {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.volis-ai-input {
+  flex: 1 1 auto;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--background-modifier-border) !important;
+  border-radius: 8px;
+  background: var(--background-secondary) !important;
+  box-shadow: none !important;
+  color: var(--text-normal);
+  font-size: 13px;
+  outline: none !important;
+}
+
+.volis-ai-input:focus {
+  border-color: var(--interactive-accent) !important;
+}
+
+.volis-ai-send {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--interactive-accent);
+  box-shadow: none;
+  color: var(--text-on-accent);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.volis-ai-send:hover {
+  background: var(--interactive-accent-hover);
+}
+
+.volis-ai-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.volis-ai-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+
+.volis-ai-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.volis-ai-btn:hover {
+  background: var(--background-modifier-hover);
+}
+
+.volis-ai-btn.is-primary {
+  border-color: transparent;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.volis-ai-btn.is-primary:hover {
+  background: var(--interactive-accent-hover);
+}
+
+.volis-ai-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.volis-ai-btn.is-hidden {
+  display: none;
+}
+
+/* ── AI config cards ─────────────────────────────────── */
+
+.volis-ai-cards {
+  margin: 10px 0 6px;
+}
+
+.volis-ai-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-primary);
+  transition: border-color 140ms ease;
+}
+
+.volis-ai-card.is-active {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 1px var(--interactive-accent);
+}
+
+.volis-ai-avatar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.volis-ai-card.is-active .volis-ai-avatar {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.volis-ai-card-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.volis-ai-card-name {
+  overflow: hidden;
+  color: var(--text-normal);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volis-ai-card-url {
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--text-accent);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volis-ai-card-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.volis-ai-use {
+  padding: 4px 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--interactive-accent);
+  box-shadow: none;
+  color: var(--text-on-accent);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.volis-ai-use:hover {
+  background: var(--interactive-accent-hover);
+}
+
+.volis-ai-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.volis-ai-icon:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.volis-ai-icon.is-danger:hover {
+  background: var(--background-modifier-error);
+  color: var(--text-on-accent);
+}
+
+.volis-ai-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.volis-ai-empty {
+  padding: 14px 2px;
+  color: var(--text-faint);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.volis-ai-modal .setting-item {
+  border-top: none;
+}
+
+/* Picking one answer among several */
+.volis-ai-msg.is-ai {
+  cursor: pointer;
+}
+
+.volis-ai-msg.is-ai .volis-ai-bubble {
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.volis-ai-msg.is-ai:hover .volis-ai-bubble {
+  border-color: var(--background-modifier-border-hover);
+}
+
+.volis-ai-msg.is-picked .volis-ai-bubble {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 1px var(--interactive-accent);
+}
+
+.volis-confirm-text {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Pending dots and error rows are not pickable answers */
+.volis-ai-msg.is-status {
+  justify-content: flex-start;
+}
+
+/* Round send / stop button */
+.volis-ai-send {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--interactive-accent);
+  box-shadow: none;
+  color: var(--text-on-accent);
+  cursor: pointer;
+  transition: background 140ms ease, transform 120ms ease;
+}
+
+.volis-ai-send:hover {
+  background: var(--interactive-accent-hover);
+}
+
+.volis-ai-send svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.2;
+}
+
+.volis-ai-send.is-stop svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  stroke-width: 0;
+}
+
+.volis-ai-thinking {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.volis-ai-head {
+  cursor: grab;
+  user-select: none;
+}
+
+.volis-ai-panel.is-dragging .volis-ai-head {
+  cursor: grabbing;
+}
+
+/* ── Conversation history pop ────────────────────────── */
+
+.volis-ai-history {
+  position: absolute;
+  z-index: 70;
+  width: 300px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 11px;
+  background: var(--background-primary);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+.volis-ai-history-head {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px 8px;
+}
+
+.volis-ai-history-heading {
+  flex: 1 1 auto;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.volis-ai-history-clear {
+  padding: 2px 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-faint);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.volis-ai-history-clear:hover {
+  background: var(--background-modifier-error);
+  color: var(--text-on-accent);
+}
+
+.volis-ai-history-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.volis-ai-history-item:hover {
+  background: var(--background-modifier-hover);
+}
+
+.volis-ai-history-item.is-current {
+  box-shadow: inset 2px 0 0 var(--interactive-accent);
+}
+
+.volis-ai-history-icon {
+  display: flex;
+  flex: 0 0 auto;
+  color: var(--text-faint);
+}
+
+.volis-ai-history-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.volis-ai-history-item.is-current .volis-ai-history-icon {
+  color: var(--interactive-accent);
+}
+
+.volis-ai-history-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.volis-ai-history-name {
+  overflow: hidden;
+  color: var(--text-normal);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volis-ai-history-time {
+  margin-top: 1px;
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.volis-ai-history-del {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-faint);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.volis-ai-history-item:hover .volis-ai-history-del {
+  opacity: 1;
+}
+
+.volis-ai-history-del:hover {
+  background: var(--background-modifier-error);
+  color: var(--text-on-accent);
+}
+
+.volis-ai-history-del svg {
+  width: 13px;
+  height: 13px;
+}
+
+.volis-ai-history-empty {
+  padding: 14px 8px 16px;
+  color: var(--text-faint);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Dark theme: solid surfaces one step above the canvas, so the grid never
+   shows through and the toolbar reads as a raised panel rather than a hole. */
+.theme-dark .volis-board-toolbar {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: #2f3634;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+.theme-dark .volis-board-btn {
+  border-color: transparent;
+  background: #3d4644;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+
+.theme-dark .volis-board-btn:hover {
+  background: #4a5451;
+  color: var(--text-normal);
+}
+
+.theme-dark .volis-board-btn:disabled {
+  background: #343b39;
+  color: var(--text-faint);
+}
+
+/* ── Type badge on the node border ───────────────────── */
+
+.volis-type-badge {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  /* Never steal a click: the badge is decoration, not a control. */
+  pointer-events: none;
+}
+
+.volis-type-badge svg {
+  width: 13px;
+  height: 13px;
+  stroke: #ffffff;
+  stroke-width: 2.2;
+  fill: none;
+}
+
+/* These two types clip their content to keep rounded image corners, which would
+   slice a badge sitting across the border. They keep it just inside instead. */
+.volis-bnode.is-file .volis-type-badge,
+.volis-bnode.is-doc-text .volis-type-badge {
+  top: 2px;
+  right: 4px;
+}
+
+.volis-type-badge[data-kind="card"] {
+  background: #c9a227;
+}
+
+.volis-type-badge[data-kind="note"] {
+  background: #378add;
+}
+
+.volis-type-badge[data-kind="text"] {
+  background: #8a8880;
+}
+
+.volis-type-badge[data-kind="image"] {
+  background: #1d9e75;
+}
+
+.volis-type-badge[data-kind="video"] {
+  background: #d9534f;
+}
+
+.volis-type-badge[data-kind="file"] {
+  background: #8a8880;
+}
+
+.theme-dark .volis-type-badge {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.theme-dark .volis-type-badge[data-kind="card"] {
+  background: #b8912a;
+}
+
+.theme-dark .volis-type-badge[data-kind="note"] {
+  background: #2f76bf;
+}
+
+.theme-dark .volis-type-badge[data-kind="text"] {
+  background: #6f6e68;
+}
+
+.theme-dark .volis-type-badge[data-kind="image"] {
+  background: #1a8c68;
+}
+
+.theme-dark .volis-type-badge[data-kind="video"] {
+  background: #bf4a46;
+}
+
+/* ── Sticky notes ────────────────────────────────────── */
+
+.volis-bnode.is-sticky {
+  background: #fdf3cf;
+  border-color: #e3cf8d;
+}
+
+.theme-dark .volis-bnode.is-sticky {
+  background: #4a4127;
+  border-color: #796b3d;
+}
+
+.volis-bnode.is-sticky.is-selected {
+  border-color: var(--interactive-accent);
+}
+
+.volis-type-badge[data-kind="sticky"] {
+  background: #c9a227;
+}
+
+.theme-dark .volis-type-badge[data-kind="sticky"] {
+  background: #b8912a;
+}
+
+.volis-insert-head {
+  cursor: grab;
+  user-select: none;
+}
+
+.volis-insert-panel.is-dragging .volis-insert-head {
+  cursor: grabbing;
+}
+
+.volis-ai-hint {
+  margin: 6px 0 12px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--interactive-accent);
+  border-radius: 4px;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.volis-ai-advanced {
+  margin: 8px 0 16px;
+}
+
+.volis-ai-advanced > summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Settings page: clear section breaks and quieter model metadata. */
+.volis-settings h3 {
+  margin-top: 4px;
+}
+
+.volis-settings-divider {
+  height: 1px;
+  margin: 22px 0 18px;
+  border-radius: 1px;
+  background: var(--background-modifier-border);
+}
+
+.volis-ai-hint {
+  margin: 4px 0 14px;
+  padding: 7px 10px;
+}
+
+.volis-ai-card-meta {
+  overflow: hidden;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volis-ai-card-url {
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+/* ── Conversation: chat-like, no boxes around the assistant ───── */
+
+.volis-ai-panel {
+  overflow: hidden;
+}
+
+.volis-ai-stream {
+  padding: 20px 28px 116px;
+}
+
+.volis-ai-msg {
+  margin-bottom: 18px;
+}
+
+.volis-ai-msg.is-user {
+  justify-content: flex-end;
+}
+
+.volis-ai-msg.is-user .volis-ai-bubble {
+  max-width: 72%;
+  padding: 9px 13px;
+  border: none;
+  border-radius: 12px 12px 4px 12px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.volis-ai-msg.is-ai {
+  display: block;
+  cursor: default;
+}
+
+.volis-ai-msg.is-ai:hover {
+  cursor: default;
+}
+
+.volis-ai-reply {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--text-normal);
+  overflow-wrap: anywhere;
+}
+
+.volis-ai-reply p {
+  margin: 0 0 0.7em;
+}
+
+.volis-ai-reply p:last-child {
+  margin-bottom: 0;
+}
+
+.volis-ai-reply h1,
+.volis-ai-reply h2,
+.volis-ai-reply h3 {
+  margin: 0.8em 0 0.4em;
+  font-size: 1.05em;
+  font-weight: 500;
+}
+
+.volis-ai-reply ul,
+.volis-ai-reply ol {
+  margin: 0.4em 0;
+  padding-left: 1.35em;
+}
+
+/* Selected answer: a faint tint that stays inside the text column. */
+.volis-ai-msg.is-ai.is-picked .volis-ai-reply {
+  background: var(--background-modifier-hover);
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border);
+  border-radius: 6px;
+  padding: 5px 0;
+  margin: -5px 0 0;
+}
+
+.volis-ai-reply-bar {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  min-height: 20px;
+}
+
+.volis-ai-reply-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.volis-ai-reply-icon:hover {
+  background: var(--background-secondary);
+  color: var(--text-normal);
+}
+
+.volis-ai-reply-icon.is-done {
+  color: var(--interactive-accent);
+}
+
+.volis-ai-reply-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.8;
+}
+
+
+.volis-ai-context {
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.volis-ai-context > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  width: fit-content;
+  padding: 2px 0;
+  color: var(--text-muted);
+}
+
+.volis-ai-context > summary::-webkit-details-marker {
+  display: none;
+}
+
+.volis-ai-context > summary::before {
+  content: "▸";
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.volis-ai-context[open] > summary::before {
+  content: "▾";
+}
+
+.volis-ai-context-count {
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.volis-ai-context-body {
+  margin: 4px 0 2px 14px;
+  line-height: 1.7;
+}
+
+.volis-ai-context-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.volis-ai-context-tag {
+  min-width: 26px;
+  color: var(--text-faint);
+}
+
+.volis-ai-context-name {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.volis-ai-context-size {
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.volis-ai-context-flag,
+.volis-ai-context-note {
+  color: var(--text-warning);
+}
+
+.volis-ai-pending {
+  padding: 2px 0;
+}
+
+.volis-ai-msg.is-error .volis-ai-error {
+  padding: 2px 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.volis-ai-error-title {
+  color: var(--text-normal);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.volis-ai-error-summary {
+  margin-top: 4px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.volis-ai-error-detail {
+  margin-top: 6px;
+  font-size: 11.5px;
+}
+
+.volis-ai-error-detail > summary {
+  list-style: none;
+  cursor: pointer;
+  width: fit-content;
+  color: var(--text-faint);
+}
+
+.volis-ai-error-detail > summary::-webkit-details-marker {
+  display: none;
+}
+
+.volis-ai-error-detail > summary::before {
+  content: "▸ ";
+}
+
+.volis-ai-error-detail[open] > summary::before {
+  content: "▾ ";
+}
+
+.volis-ai-error-detail pre {
+  margin: 6px 0 0;
+  padding: 0 0 0 12px;
+  border-left: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.volis-ai-error-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-muted);
+}
+
+/* Floating composer, no dividing rule. */
+.volis-ai-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 28px 12px;
+  background: linear-gradient(to top, var(--background-primary) 72%, transparent);
+}
+
+.volis-ai-dock .volis-ai-compose {
+  padding: 0;
+  border-top: none;
+  gap: 8px;
+}
+
+.volis-ai-dock .volis-ai-input {
+  height: 46px;
+  padding: 0 16px;
+  border: none !important;
+  border-radius: 14px;
+  background: var(--background-secondary) !important;
+  font-size: 13px;
+}
+
+.volis-ai-dock .volis-ai-input:focus {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.volis-ai-dock .volis-ai-send {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.volis-ai-dock .volis-ai-actions {
+  padding: 10px 2px 0;
+}
+
+/* Keep the original button look; only lift it above the floating dock. */
+.volis-ai-dock .volis-ai-btn {
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.volis-ai-dock .volis-ai-btn.is-primary {
+  border-color: transparent;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+/* Temporary node numbers, top-left, mirrored from the type badge. */
+.volis-ai-node-number {
+  position: absolute;
+  top: -9px;
+  left: 10px;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+
+/* Clickable N1 references inside an answer.
+   A translucent tint reads as a chip on either theme; the dark value only
+   lifts a little so it stays quiet next to running text. */
+.volis-ai-reply {
+  --volis-nref-bg: rgba(0, 0, 0, 0.045);
+  --volis-nref-bg-hover: rgba(0, 0, 0, 0.09);
+}
+
+.theme-dark .volis-ai-reply {
+  --volis-nref-bg: rgba(255, 255, 255, 0.065);
+  --volis-nref-bg-hover: rgba(255, 255, 255, 0.12);
+}
+
+/* The app's own button defaults outrank a plain class selector, so the
+   background is forced here — everything else stays inherited. */
+.volis-ai-reply .volis-ai-nref {
+  display: inline;
+  padding: 0 3px;
+  border: none;
+  border-radius: 4px;
+  background: var(--volis-nref-bg) !important;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.volis-ai-reply .volis-ai-nref:hover {
+  background: var(--volis-nref-bg-hover) !important;
+  text-decoration: underline;
+}
+
+/* ── Board doctor ──────────────────────────────────────── */
+
+/* Width is also set inline on .modal-el so it beats the theme's own rule. */
+.volis-doctor-modal {
+  width: 620px;
+  max-width: 92vw;
+  max-height: 74vh;
+  overflow: hidden;
+}
+
+.volis-doctor-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.volis-doctor-drag {
+  cursor: move;
+  user-select: none;
+}
+
+.volis-doctor-summary {
+  flex: none;
+  margin: 4px 0 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Only the findings scroll; summary and footer stay in view. */
+.volis-doctor-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 46vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.volis-doctor-empty {
+  padding: 28px 0 12px;
+  color: var(--text-faint);
+  font-size: 13px;
+  text-align: center;
+}
+
+.volis-doctor-group {
+  margin-top: 14px;
+}
+
+.volis-doctor-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  color: var(--text-normal);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.volis-doctor-group-note {
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.volis-doctor-count {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.volis-doctor-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+  overflow: hidden;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--background-modifier-hover);
+}
+
+.volis-doctor-row:last-child {
+  border-bottom: none;
+}
+
+.volis-doctor-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.volis-doctor-dot.is-error { background: var(--text-error); }
+.volis-doctor-dot.is-warning { background: var(--text-warning); }
+.volis-doctor-dot.is-hint { background: var(--interactive-accent); }
+
+.volis-doctor-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.volis-doctor-title {
+  color: var(--text-normal);
+  font-size: 13px;
+}
+
+.volis-doctor-detail {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.volis-doctor-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.volis-doctor-btn {
+  padding: 3px 9px;
+  font-size: 12px;
+}
+
+.volis-doctor-btn.is-danger {
+  color: var(--text-error);
+}
+
+.volis-doctor-foot {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.volis-doctor-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+/* ── In-board shortcut help ────────────────────────────── */
+
+.volis-help-modal {
+  width: 580px;
+  max-width: 92vw;
+  max-height: 76vh;
+  overflow: hidden;
+}
+
+.volis-help-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.volis-help-scope {
+  flex: none;
+  margin: 2px 0 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.volis-help-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 54vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.volis-help-group {
+  margin-top: 12px;
+}
+
+.volis-help-group-title {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  color: var(--text-normal);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.volis-help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--background-modifier-hover);
+}
+
+.volis-help-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-normal);
+  font-size: 13px;
+}
+
+.volis-help-keys {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.volis-help-key {
+  padding: 2px 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.volis-help-foot {
+  flex: none;
+  margin-top: 12px;
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ── Outline panel ───────────────────────────────────── */
+
+.volis-outline-panel {
+  position: absolute;
+  z-index: 58;
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  max-width: calc(100% - 32px);
+  max-height: min(80%, 760px);
+  overflow: hidden;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 14px;
+  background: var(--background-primary);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.16);
+}
+
+.volis-outline-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 10px 9px 13px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  cursor: grab;
+  user-select: none;
+}
+
+.volis-outline-panel.is-dragging .volis-outline-head {
+  cursor: grabbing;
+}
+
+.volis-outline-head-icon {
+  display: flex;
+  align-items: center;
+  color: var(--interactive-accent);
+}
+
+.volis-outline-head-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.volis-outline-head-title {
+  color: var(--text-normal);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.volis-outline-head-meta {
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.volis-outline-head-spacer {
+  flex: 1 1 auto;
+}
+
+.volis-outline-head .volis-outline-head-btn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.volis-outline-head .volis-outline-head-btn:hover {
+  background: var(--background-modifier-hover);
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.volis-outline-head-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.volis-outline-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 4px 0 8px;
+}
+
+.volis-outline-body > .volis-outline-row {
+  margin-top: 6px;
+}
+
+.volis-outline-body > .volis-outline-row:first-child {
+  margin-top: 0;
+}
+
+.volis-outline-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.volis-outline-children {
+  margin: 2px 0 0 15px;
+  padding-left: 4px;
+  border-left: 1px solid var(--background-modifier-border);
+}
+
+.volis-outline-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.volis-outline-row.is-active {
+  background: var(--background-modifier-active-hover, var(--background-modifier-hover));
+}
+
+.volis-outline-toggle {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 18px;
+  margin-top: 1px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.volis-outline-toggle:hover {
+  color: var(--text-normal);
+  background: transparent;
+}
+
+.volis-outline-toggle svg {
+  width: 13px;
+  height: 13px;
+}
+
+.volis-outline-toggle.is-empty {
+  visibility: hidden;
+}
+
+.volis-outline-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.volis-outline-title-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.volis-outline-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-normal);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.volis-outline-row.is-root .volis-outline-title {
+  font-weight: 600;
+}
+
+.volis-outline-row.is-group .volis-outline-title {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.volis-outline-relation {
+  flex: 0 0 auto;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.volis-outline-relation.is-derives {
+  background: rgba(59, 130, 246, 0.14);
+  color: #3b82f6;
+}
+
+.volis-outline-relation.is-causes {
+  background: rgba(249, 115, 22, 0.14);
+  color: #f97316;
+}
+
+.volis-outline-badges {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.volis-outline-badge {
+  flex: 0 0 auto;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.volis-outline-badge.is-supports {
+  background: rgba(34, 197, 94, 0.14);
+  color: #22c55e;
+}
+
+.volis-outline-badge.is-refutes {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+}
+
+.volis-outline-badge.is-source {
+  background: rgba(168, 85, 247, 0.14);
+  color: #a855f7;
+}
+
+.volis-outline-snippet {
+  margin-top: 1px;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.volis-outline-empty {
+  padding: 22px 18px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.volis-outline-note {
+  margin: 8px 10px 2px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+/* ── Markdown export ───────────────────────────────────── */
+
+.volis-export-modal {
+  width: 680px;
+  max-width: 94vw;
+  max-height: 84vh;
+  overflow: hidden;
+}
+
+.volis-export-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.volis-export-sub {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.volis-export-tabs {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.volis-export-tab {
+  padding: 4px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.volis-export-tab.is-active {
+  border-color: var(--interactive-accent);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.volis-export-preview {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 46vh;
+  min-height: 260px;
+  padding: 12px 14px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-family: var(--font-monospace);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre;
+  resize: none;
+}
+
+.volis-export-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.volis-export-foot {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.volis-export-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.volis-export-btn {
+  padding: 5px 14px;
+  font-size: 12.5px;
+}
+
+.volis-export-drag {
+  cursor: move;
+  user-select: none;
+}
+
+/* ===== Board gallery (view, cards, covers) ===== */
+/* This view only: Obsidian's own header row is trimmed to a thin bar, and the
+   wall is pinned to the leaf so its frame sits right under the tabs and right
+   above the bottom of the pane. */
+.workspace-leaf:has(.cl-root),
+.workspace-leaf:has(.cl-root) .workspace-leaf-content { position: relative; }
+/* Only trim Obsidian's header when the gallery is its own leaf. Inside Volis
+   the wall lives under .volis-view; trimming that view's header makes the
+   whole volis jump upward as soon as 白板 is opened. */
+.workspace-leaf:has(.cl-root):not(:has(.volis-view)) .view-header {
+  box-sizing: border-box;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+}
+.workspace-leaf:has(.cl-root):not(:has(.volis-view)) .view-header .view-header-nav-buttons,
+.workspace-leaf:has(.cl-root):not(:has(.volis-view)) .view-header .view-actions { height: 24px; }
+
+.cl-root {
+  --vw-line: var(--background-modifier-border, var(--background-modifier-hover));
+  --vw-soft: var(--background-modifier-hover);
+  --vw-tint: var(--background-secondary-alt, var(--background-secondary));
+  --vw-shadow: 0 14px 30px -20px rgba(0, 0, 0, .6);
+  /* 画布卡片沿用模块页卡片的表面 / 阴影，保证两处观感一致 */
+  --vw-card-bg: var(--background-primary-alt, var(--background-primary));
+  --vw-card-bg-hover: var(--background-primary);
+  --vw-card-shadow: 0 2px 6px rgba(28, 34, 30, .05);
+
+  position: absolute;
+  top: 24px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  overflow: hidden;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+}
+
+.theme-light .cl-root {
+  --vw-card-bg: #f9f8f5;
+  --vw-card-bg-hover: #fdfcfa;
+}
+
+.theme-dark .cl-root {
+  --vw-card-bg: #434e4c;
+  --vw-card-bg-hover: #475250;
+  --vw-card-shadow: 0 2px 7px rgba(0, 0, 0, .18);
+}
+
+/* ---------- Frame: the whole page sits on one bordered layer ---------- */
+.cl-root .vw-frame {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--vw-line);
+  border-radius: 12px;
+  background: var(--background-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
+}
+.cl-root .vw-toolbar {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  margin: 10px 20px 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--vw-line);
+  border-radius: 10px;
+  background: var(--background-primary);
+  box-shadow: 0 3px 10px -6px rgba(0, 0, 0, .32);
+}
+.cl-root .vw-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 24px 14px;
+}
+
+/* ---------- Header ---------- */
+.cl-root .vw-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.cl-root .vw-intro { min-width: 0; }
+.cl-root .vw-title { display: flex; align-items: baseline; gap: 10px; }
+.cl-root .vw-title h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.12;
+  font-weight: 650;
+  letter-spacing: -.032em;
+  color: var(--text-normal);
+}
+.cl-root .vw-count {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  background: var(--vw-soft);
+  border-radius: 20px;
+  padding: 3px 9px;
+  transform: translateY(-2px);
+}
+
+/* ---------- Toolbar ---------- */
+.cl-root .vw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.cl-root .vw-ico { display: inline-flex; align-items: center; }
+.cl-root .vw-ico svg { width: 14px; height: 14px; }
+
+/* ---------- Search ---------- */
+.cl-root .vw-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--vw-line);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  color: var(--text-faint);
+  transition: border-color .14s ease;
+}
+.cl-root .vw-search:focus-within {
+  border-color: var(--background-modifier-border-hover, var(--text-faint));
+}
+.cl-root .vw-search-input {
+  all: unset;
+  display: block;
+  width: 116px;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-normal);
+  background: transparent;
+  cursor: text;
+}
+.cl-root .vw-search-input::placeholder { color: var(--text-faint); opacity: 1; }
+.cl-root .vw-search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+.cl-root .vw-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color .14s ease, background .14s ease, border-color .14s ease;
+}
+.cl-root .vw-sort:hover {
+  color: var(--text-normal);
+  background: var(--vw-soft);
+  border-color: var(--vw-line);
+}
+.cl-root .vw-caret { opacity: .6; margin-left: -1px; }
+.cl-root .vw-caret svg { width: 12px; height: 12px; }
+
+.cl-root .vw-primary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 15px;
+  border: 1px solid var(--vw-line);
+  border-radius: 9px;
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  cursor: pointer;
+  transition: opacity .14s ease, transform .14s ease;
+}
+.cl-root .vw-ghost {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--vw-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-normal);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cl-root .vw-ghost:hover { background: var(--vw-soft); }
+.cl-root .vw-ghost:disabled, .cl-root .vw-primary:disabled { opacity: .45; cursor: default; }
+.cl-root .vw-multi-count {
+  margin-right: auto;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-normal);
+}
+.cl-root .vw-danger {
+  background: var(--color-red, var(--text-normal));
+  color: var(--background-primary);
+  border-color: transparent;
+}
+.cl-root .vw-more { padding: 0 8px; }
+.cl-root .vw-more .vw-ico svg { width: 16px; height: 16px; }
+.cl-root .vw-primary:hover {
+  background: var(--background-modifier-border-hover, var(--vw-soft));
+}
+.cl-root .vw-primary:active { transform: scale(.985); }
+.cl-root .vw-primary.is-large {
+  height: 36px;
+  padding: 0 18px;
+  font-size: 13px;
+  margin-top: 20px;
+}
+
+/* ---------- Grid: 与模块页网格同一套栅格 ---------- */
+.cl-root .vw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+  align-content: start;
+  justify-content: start;
+}
+
+.cl-root .vw-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--vw-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--vw-card-bg);
+  cursor: pointer;
+  box-shadow: none;
+  animation: vw-rise .3s cubic-bezier(.22, .61, .36, 1) both;
+  transition: background-color .14s ease, border-color .14s ease,
+    transform .14s ease, box-shadow .14s ease;
+}
+.cl-root .vw-card.is-selected {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 32%, transparent), var(--vw-card-shadow);
+}
+.cl-root .vw-card-del,
+.cl-root .vw-card-more {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--background-primary) 88%, transparent);
+  color: var(--text-muted);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity .15s ease, color .15s ease;
+}
+.cl-root .vw-card:hover .vw-card-del,
+.cl-root .vw-card:hover .vw-card-more,
+.cl-root .vw-card-del:focus,
+.cl-root .vw-card-more:focus { opacity: 1; }
+.cl-root .vw-card-del:hover {
+  color: var(--color-red, var(--text-normal));
+}
+.cl-root .vw-card-more:hover {
+  color: var(--text-normal);
+}
+.cl-root .vw-card-del svg,
+.cl-root .vw-card-more svg { width: 13px; height: 13px; }
+.cl-root .vw-check {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  display: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent, var(--background-primary));
+}
+.cl-root .vw-card.is-selected .vw-check { display: grid; }
+.cl-root .vw-check svg { width: 12px; height: 12px; }
+.cl-root .vw-card:nth-child(2) { animation-delay: .035s; }
+.cl-root .vw-card:nth-child(3) { animation-delay: .07s; }
+.cl-root .vw-card:nth-child(4) { animation-delay: .105s; }
+.cl-root .vw-card:nth-child(5) { animation-delay: .14s; }
+.cl-root .vw-card:nth-child(n+6) { animation-delay: .18s; }
+.cl-root .vw-card:hover {
+  background: var(--vw-card-bg-hover);
+  transform: translateY(-1px);
+  border-color: var(--background-modifier-border-hover, var(--text-faint));
+  box-shadow: var(--vw-card-shadow);
+}
+/* Hover must not mask the selection ring: same specificity as :hover, but
+   declared later, so a selected card keeps its outline while pointed at. */
+.cl-root .vw-card.is-selected:hover {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 32%, transparent), var(--vw-card-shadow);
+}
+@keyframes vw-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Cover: 画布微缩图，尺寸和模块卡片的缩略图一致 ---------- */
+.cl-root .vw-cover {
+  position: relative;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 7px;
+  background-color: var(--vw-tint);
+  background-image: radial-gradient(var(--vw-line) 1px, transparent 1px);
+  background-size: 14px 14px;
+  background-position: 6px 6px;
+}
+.cl-root .vw-cover.is-blank {
+  display: grid;
+  place-items: center;
+}
+.cl-root .vw-cover-ghost {
+  display: inline-flex;
+  color: var(--text-faint);
+  opacity: .55;
+}
+.cl-root .vw-cover-ghost svg { width: 24px; height: 24px; }
+/* An empty board still shows a canvas: a dashed artboard inside the cover. */
+.cl-root .vw-cover.is-blank::after {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border: 1px dashed var(--vw-line);
+  border-radius: 5px;
+  opacity: .8;
+  pointer-events: none;
+}
+
+/* 画布集封面配色：按文件夹自动取色，可在卡片菜单里手动覆盖。
+ * 只影响卡片封面底色，画布编辑器背景不受影响。
+ * 深色值不是把浅色值压暗，而是按浅色主题“封面略深于卡片”的同一关系重算：
+ * 亮度与卡片（#434e4c）齐平，只靠色相区分，否则六色都会糊成同一块黑。 */
+.cl-root .vw-cover[data-tint="olive"] { --vw-tint: #eef2e4; }
+.cl-root .vw-cover[data-tint="teal"] { --vw-tint: #e6efec; }
+.cl-root .vw-cover[data-tint="sand"] { --vw-tint: #f4eee1; }
+.cl-root .vw-cover[data-tint="violet"] { --vw-tint: #eeeaf3; }
+.cl-root .vw-cover[data-tint="clay"] { --vw-tint: #f3eae5; }
+.cl-root .vw-cover[data-tint="mist"] { --vw-tint: #e8edf1; }
+.theme-dark .cl-root .vw-cover[data-tint="olive"] { --vw-tint: #464f30; }
+.theme-dark .cl-root .vw-cover[data-tint="teal"] { --vw-tint: #304f45; }
+.theme-dark .cl-root .vw-cover[data-tint="sand"] { --vw-tint: #554930; }
+.theme-dark .cl-root .vw-cover[data-tint="violet"] { --vw-tint: #433753; }
+.theme-dark .cl-root .vw-cover[data-tint="clay"] { --vw-tint: #543d31; }
+.theme-dark .cl-root .vw-cover[data-tint="mist"] { --vw-tint: #364654; }
+
+/* ---------- 画布集：两行顶栏 + 分组 ---------- */
+.cl-root .vw-head {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.cl-root .vw-topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.cl-root .vw-topbar .vw-actions { margin-left: auto; }
+.cl-root .vw-filterbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cl-root .vw-filter-gap { flex: 1; }
+.cl-root .vw-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--vw-line);
+  border-radius: 9px;
+  background: var(--background-secondary);
+}
+.cl-root .vw-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.cl-root .vw-seg button.is-on {
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+.cl-root .vw-create { display: inline-flex; }
+.cl-root .vw-create-main { border-radius: 8px 0 0 8px; }
+.cl-root .vw-create-caret {
+  border-radius: 0 8px 8px 0;
+  padding: 0 6px;
+  border-left: 1px solid rgba(255, 255, 255, .28);
+}
+.cl-root .vw-ghost.is-on {
+  background: var(--vw-soft);
+  color: var(--text-normal);
+  border-color: transparent;
+}
+
+.cl-root .vw-groups { display: flex; flex-direction: column; padding-bottom: 8px; }
+.cl-root .vw-group { margin-top: 18px; }
+.cl-root .vw-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 9px;
+  border-bottom: 1px solid var(--vw-line);
+  border-radius: 8px 8px 0 0;
+}
+.cl-root .vw-group-head.is-drop-target {
+  background: var(--vw-soft);
+  border: 1px dashed var(--text-faint);
+}
+.cl-root .vw-group-chev {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.cl-root .vw-group-chev:hover { background: var(--vw-soft); color: var(--text-normal); }
+.cl-root .vw-group-ico { display: inline-flex; color: var(--text-muted); }
+.cl-root .vw-group-ico svg { width: 14px; height: 14px; }
+.cl-root .vw-group-name {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  cursor: pointer;
+}
+.cl-root .vw-group-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--vw-soft);
+  border-radius: 20px;
+  padding: 1px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.cl-root .vw-group-line { flex: 1; }
+.cl-root .vw-group-add {
+  height: 26px;
+  opacity: 0;
+  font-size: 11.5px;
+  transition: opacity .14s ease;
+}
+.cl-root .vw-group:hover .vw-group-add,
+.cl-root .vw-group-head.is-drop-target .vw-group-add { opacity: 1; }
+.cl-root .vw-group .vw-grid { margin-top: 12px; }
+
+.cl-root .vw-card-star {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--background-primary) 78%, transparent);
+  color: var(--text-faint);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .14s ease, color .14s ease;
+}
+.cl-root .vw-card:hover .vw-card-star,
+.cl-root .vw-card-star.is-on { opacity: 1; }
+.cl-root .vw-card-star:hover { color: var(--text-normal); }
+.cl-root .vw-card-star.is-on { color: #c9a24a; }
+.cl-root .vw-card-star.is-on svg { fill: currentColor; }
+.cl-root .vw-card-star svg { width: 12px; height: 12px; }
+.cl-root .vw-card.is-dragging { opacity: .55; }
+
+.cl-root .vw-cover-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cl-root .vw-cover-lines line {
+  stroke: var(--text-faint);
+  stroke-width: 1;
+  opacity: .45;
+  vector-effect: non-scaling-stroke;
+}
+
+.cl-root .vw-chip {
+  position: absolute;
+  display: block;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--background-primary);
+  box-shadow: inset 0 0 0 1px var(--vw-line);
+  transition: box-shadow .18s ease;
+}
+.cl-root .vw-chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tn, var(--text-muted));
+  opacity: .18;
+}
+.cl-root .vw-chip[data-kind="text"]::before { opacity: .26; }
+.cl-root .vw-chip[data-kind="group"]::before { opacity: .1; }
+.cl-root .vw-card:hover .vw-chip { box-shadow: inset 0 0 0 1px var(--text-faint); }
+.cl-root .vw-chip-text {
+  position: relative;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  padding: 2px 3px;
+  font-size: 7px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--text-normal);
+  opacity: .92;
+  word-break: break-word;
+}
+.cl-root .vw-chip[data-tone="orange"] { --tn: var(--color-orange); }
+.cl-root .vw-chip[data-tone="red"] { --tn: var(--color-red); }
+.cl-root .vw-chip[data-tone="yellow"] { --tn: var(--color-yellow); }
+.cl-root .vw-chip[data-tone="green"] { --tn: var(--color-green); }
+.cl-root .vw-chip[data-tone="cyan"] { --tn: var(--color-cyan); }
+.cl-root .vw-chip[data-tone="blue"] { --tn: var(--color-blue); }
+.cl-root .vw-chip[data-tone="purple"] { --tn: var(--color-purple); }
+.cl-root .vw-chip[data-tone="pink"] { --tn: var(--color-pink); }
+
+/* ---------- Card body: 标题 + 一行元信息，对齐模块页卡片 ---------- */
+.cl-root .vw-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 8px 0 0;
+}
+.cl-root .vw-card-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-normal);
+}
+.cl-root .vw-card-meta {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--text-faint);
+}
+.cl-root .vw-card-count,
+.cl-root .vw-card-date {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Confirmation modal ---------- */
+.volis-delete-modal .vw-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
+}
+.volis-delete-modal button { font: inherit; }
+.volis-rename-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* ---------- Empty ---------- */
+.cl-root .vw-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 38px 24px 44px;
+  animation: vw-rise .32s ease both;
+}
+.cl-root .vw-empty-art {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  border-radius: 20px;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  border: 1px solid var(--vw-line);
+  box-shadow: var(--vw-shadow);
+}
+.cl-root .vw-empty-art svg { width: 32px; height: 32px; }
+.cl-root .vw-empty-title {
+  margin-top: 18px;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--text-normal);
+}
+.cl-root .vw-empty-hint {
+  margin: 7px 0 0;
+  max-width: 320px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ---------- Error ---------- */
+.cl-root .vw-error {
+  margin: 30px 0;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--color-red, var(--vw-line));
+  background: var(--background-secondary);
+  color: var(--text-normal);
+}
+.cl-root .vw-error strong { display: block; font-size: 13.5px; margin-bottom: 6px; }
+.cl-root .vw-error p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+@media (max-width: 780px) {
+  .cl-root { padding: 4px 6px; }
+  .cl-root .vw-scroll { padding: 0 14px 12px; }
+  .cl-root .vw-grid { gap: 12px; }
+  .cl-root .vw-actions { margin-left: 0; }
+}
+
+
+/* ====== 包含子模块开关（v0.7.1 新增）====== */
+.cl-mdv-treebtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 5px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  font-size: 12px;
+  line-height: 1.5;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.cl-mdv-treebtn:hover {
+  border-color: var(--interactive-accent-hover);
+  color: var(--text-normal);
+}
+.cl-mdv-treebtn.is-on {
+  border-color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+  color: var(--interactive-accent);
+}
+.cl-mdv-treedot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--background-modifier-hover);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-faint);
+}
+.cl-mdv-treebtn.is-on .cl-mdv-treedot {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.cl-mdv-treetxt {
+  font-weight: 500;
+}
+
+/* ====== 列表视图 · 子模块笔记徽标（v0.7.1 新增）====== */
+.cl-mdv-row.has-child-note {
+  padding-left: 4px;
+}
+.cl-mdv-rowmod {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 2px 7px 2px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--hue, var(--interactive-accent)) 14%, transparent);
+  color: var(--hue, var(--interactive-accent));
+  font-size: 10.5px;
+  line-height: 1;
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter .15s;
+}
+.cl-mdv-rowmod:hover { filter: brightness(.92); }
+.cl-mdv-rowmodico {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--hue, var(--interactive-accent));
+}
+.cl-mdv-rowmodname { white-space: nowrap; max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ====== 网格视图 · 子模块笔记徽标（v0.7.1 新增）====== */
+.cl-md-tile.has-child-note {
+  position: relative;
+}
+.cl-md-tilemod {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px 2px 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 500;
+  backdrop-filter: blur(2px);
+}
+.cl-md-tilemodico {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--interactive-accent);
+}
+.cl-md-tilemodname { white-space: nowrap; max-width: 60px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ============================================================
+   画布集 · 优化稿（与 volis-gallery-redesign.html 对齐）
+   两行顶栏 / 文件夹分组 / 16:9 渐变封面卡片
+   ============================================================ */
+.cl-root {
+  --nvg-line: var(--background-modifier-border);
+  --nvg-soft: var(--background-modifier-hover);
+  --nvg-muted: var(--text-muted);
+  --nvg-faint: var(--text-faint);
+  --nvg-card: var(--background-primary);
+  --nvg-card-hover: var(--background-primary);
+}
+
+.theme-light .cl-root {
+  --nvg-card: #fdfcf9;
+  --nvg-card-hover: #ffffff;
+}
+
+.theme-dark .cl-root {
+  --nvg-card: #434e4c;
+  --nvg-card-hover: #475250;
+}
+
+/* ---------- 外框 ---------- */
+.cl-root .nvg-frame {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--nvg-line);
+  border-radius: 22px;
+  background: var(--background-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.cl-root .nvg-top {
+  flex: 0 0 auto;
+  padding: 18px 22px 0;
+}
+
+.cl-root .nvg-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- 第一行：标题 + 操作 ---------- */
+.cl-root .nvg-row1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cl-root .nvg-titlewrap {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+}
+
+.cl-root .nvg-titlewrap h1 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--text-normal);
+}
+
+.cl-root .nvg-count {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--nvg-soft);
+  color: var(--nvg-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-1px);
+}
+
+.cl-root .nvg-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.cl-root .nvg-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cl-root .nvg-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- 搜索 ---------- */
+.cl-root .nvg-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 36px;
+  min-width: 232px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--nvg-line);
+  border-radius: 11px;
+  background: var(--background-secondary);
+  color: var(--nvg-faint);
+  cursor: text;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.cl-root .nvg-search:focus-within {
+  border-color: var(--background-modifier-border-hover, var(--nvg-faint));
+  background: var(--background-primary);
+}
+
+.cl-root .nvg-search-input,
+.cl-root .nvg-search-input:hover,
+.cl-root .nvg-search-input:focus,
+.cl-root .nvg-search-input:focus-visible,
+.cl-root .nvg-search-input:active {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--text-normal);
+  cursor: text;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.cl-root .nvg-search-input::placeholder {
+  color: var(--nvg-faint);
+  opacity: 1;
+}
+
+.cl-root .nvg-kbd {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border: 1px solid var(--nvg-line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--nvg-faint);
+  font: inherit;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* ---------- 按钮 ---------- */
+.cl-root .nvg-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.14s ease;
+}
+
+.cl-root .nvg-primary:hover {
+  background: var(--interactive-accent-hover);
+  color: var(--text-on-accent);
+}
+
+.cl-root .nvg-primary:active {
+  transform: scale(0.985);
+}
+
+.cl-root .nvg-primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cl-root .nvg-primary.nvg-danger {
+  background: var(--color-red);
+  color: #fff;
+}
+
+.cl-root .nvg-split {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.cl-root .nvg-split .nvg-new {
+  border-radius: 11px 0 0 11px;
+}
+
+.cl-root .nvg-split .nvg-caret {
+  padding: 0 9px;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 0 11px 11px 0;
+  font-size: 10px;
+}
+
+.cl-root .nvg-iconbtn {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--nvg-line);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--nvg-muted);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.cl-root .nvg-iconbtn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cl-root .nvg-iconbtn:hover {
+  background: var(--nvg-soft);
+  color: var(--text-normal);
+}
+
+.cl-root .nvg-multi-count {
+  margin-right: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-normal);
+}
+
+/* ---------- 第二行：分段控件 + 右侧工具 ---------- */
+.cl-root .nvg-row2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--nvg-line);
+}
+
+.cl-root .nvg-spacer {
+  flex: 1 1 auto;
+}
+
+.cl-root .nvg-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--nvg-soft);
+}
+
+.cl-root .nvg-seg button {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nvg-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.cl-root .nvg-seg button:hover {
+  color: var(--text-normal);
+}
+
+.cl-root .nvg-seg button.is-on {
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.cl-root .nvg-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nvg-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.cl-root .nvg-ghost:hover {
+  background: var(--nvg-soft);
+  color: var(--text-normal);
+}
+
+.cl-root .nvg-ghost.is-on {
+  background: var(--nvg-soft);
+  color: var(--text-normal);
+}
+
+/* ---------- 滚动区 ---------- */
+.cl-root .nvg-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 22px 26px;
+}
+
+.cl-root .nvg-groups {
+  display: flex;
+  flex-direction: column;
+}
+
+.cl-root .nvg-group {
+  margin-top: 18px;
+}
+
+/* ---------- 分组头 ---------- */
+.cl-root .nvg-ghead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 4px;
+  border-radius: 8px;
+}
+
+.cl-root .nvg-ghead.is-drop-target {
+  background: var(--nvg-soft);
+  box-shadow: inset 0 0 0 1px var(--text-faint);
+}
+
+.cl-root .nvg-chev {
+  display: grid;
+  place-items: center;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--nvg-faint);
+  cursor: pointer;
+}
+
+.cl-root .nvg-chev svg {
+  width: 13px;
+  height: 13px;
+}
+
+.cl-root .nvg-chev:hover {
+  background: var(--nvg-soft);
+  color: var(--text-normal);
+}
+
+.cl-root .nvg-folder {
+  display: inline-flex;
+  color: var(--nvg-muted);
+}
+
+.cl-root .nvg-folder svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cl-root .nvg-gname {
+  font-size: 13.5px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  color: var(--text-normal);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cl-root .nvg-group.is-root .nvg-gname {
+  color: var(--nvg-muted);
+  border-bottom: 1px dashed var(--nvg-line);
+  padding-bottom: 1px;
+}
+
+.cl-root .nvg-gcount {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--nvg-soft);
+  color: var(--nvg-muted);
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cl-root .nvg-gline {
+  flex: 1 1 auto;
+  height: 1px;
+}
+
+.cl-root .nvg-add {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  opacity: 0;
+  transition: opacity 0.14s ease, background-color 0.14s ease;
+}
+
+.cl-root .nvg-group:hover .nvg-add,
+.cl-root .nvg-ghead.is-drop-target .nvg-add {
+  opacity: 1;
+}
+
+.cl-root .nvg-gdel {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.cl-root .nvg-group:hover .nvg-gdel,
+.cl-root .nvg-ghead.is-drop-target .nvg-gdel {
+  opacity: 1;
+}
+
+.cl-root .nvg-gdel:hover {
+  color: var(--text-error);
+  background: color-mix(in srgb, var(--text-error) 12%, transparent);
+}
+
+.cl-root .nvg-gdel svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cl-root .nvg-gconfirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 4px 2px;
+  padding: 6px 8px 6px 10px;
+  border: 1px solid var(--nvg-line);
+  border-radius: 8px;
+  background: var(--nvg-soft);
+  font-size: 11.5px;
+  color: var(--nvg-muted);
+}
+
+.cl-root .nvg-gconfirm-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-root .nvg-gdanger {
+  color: var(--text-error);
+}
+
+.cl-root .nvg-gdanger:hover {
+  background: color-mix(in srgb, var(--text-error) 14%, transparent);
+  color: var(--text-error);
+}
+
+.cl-root .nvg-group.is-collapsed .nvg-grid {
+  display: none;
+}
+
+.cl-root .nvg-roothint {
+  margin: 10px 4px 0;
+  font-size: 11.5px;
+  color: var(--nvg-faint);
+}
+
+/* ---------- 网格 ---------- */
+.cl-root .nvg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+  align-content: start;
+  margin-top: 12px;
+}
+
+/* ---------- 卡片 ---------- */
+.cl-root .nvg-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--nvg-line);
+  border-radius: 14px;
+  background: var(--nvg-card);
+  cursor: pointer;
+  animation: vw-rise 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.cl-root .nvg-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--background-modifier-border-hover, var(--nvg-faint));
+  background: var(--nvg-card-hover);
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.45);
+}
+
+.cl-root .nvg-card.is-selected {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 30%, transparent);
+}
+
+.cl-root .nvg-card.is-selected:hover {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 30%, transparent),
+    0 10px 24px -16px rgba(0, 0, 0, 0.45);
+}
+
+.cl-root .nvg-card.is-dragging {
+  opacity: 0.55;
+}
+
+/* ---------- 16:9 封面 ---------- */
+.cl-root .nvg-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--a, #eef2e4), var(--b, #e6efec));
+}
+
+.cl-root .nvg-thumb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.055) 1px, transparent 1px);
+  background-size: 13px 13px;
+  background-position: 6px 6px;
+  pointer-events: none;
+}
+
+.theme-dark .cl-root .nvg-thumb::before {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+}
+
+.cl-root .nvg-thumb[data-tint="olive"] { --a: #eef2e4; --b: #e4ecd8; }
+.cl-root .nvg-thumb[data-tint="teal"] { --a: #e6efec; --b: #dcebe7; }
+.cl-root .nvg-thumb[data-tint="sand"] { --a: #f4eee1; --b: #efe5d2; }
+.cl-root .nvg-thumb[data-tint="violet"] { --a: #eeeaf3; --b: #e7e0ef; }
+.cl-root .nvg-thumb[data-tint="clay"] { --a: #f3eae5; --b: #eddfd7; }
+.cl-root .nvg-thumb[data-tint="mist"] { --a: #e8edf1; --b: #dfe7ee; }
+.theme-dark .cl-root .nvg-thumb[data-tint="olive"] { --a: #464f30; --b: #4f5936; }
+.theme-dark .cl-root .nvg-thumb[data-tint="teal"] { --a: #304f45; --b: #36594d; }
+.theme-dark .cl-root .nvg-thumb[data-tint="sand"] { --a: #554930; --b: #5f5235; }
+.theme-dark .cl-root .nvg-thumb[data-tint="violet"] { --a: #433753; --b: #4b3d5c; }
+.theme-dark .cl-root .nvg-thumb[data-tint="clay"] { --a: #543d31; --b: #5d4437; }
+.theme-dark .cl-root .nvg-thumb[data-tint="mist"] { --a: #364654; --b: #3c4e5d; }
+
+/* 微缩画布铺在渐变底上 */
+.cl-root .nvg-cover {
+  position: absolute;
+  inset: 0;
+}
+
+.cl-root .nvg-cover.is-blank {
+  display: grid;
+  place-items: center;
+}
+
+.cl-root .nvg-cover-ghost {
+  display: inline-flex;
+  color: var(--nvg-muted);
+  opacity: 0.5;
+}
+
+.cl-root .nvg-cover-ghost svg {
+  width: 26px;
+  height: 26px;
+}
+
+.cl-root .nvg-cover.is-blank::after {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border: 1px dashed rgba(0, 0, 0, 0.16);
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.theme-dark .cl-root .nvg-cover.is-blank::after {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* 封面右上角：收藏星标 + ⋯，悬停显形 */
+.cl-root .nvg-acts {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.cl-root .nvg-star,
+.cl-root .nvg-more {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--background-primary) 82%, transparent);
+  color: var(--nvg-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.cl-root .nvg-card:hover .nvg-star,
+.cl-root .nvg-card:hover .nvg-more,
+.cl-root .nvg-more:focus,
+.cl-root .nvg-star.is-on {
+  opacity: 1;
+}
+
+.cl-root .nvg-star:hover,
+.cl-root .nvg-more:hover {
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.cl-root .nvg-star.is-on {
+  color: #c9a24a;
+}
+
+.cl-root .nvg-star.is-on svg {
+  fill: currentColor;
+}
+
+.cl-root .nvg-star svg,
+.cl-root .nvg-more svg {
+  width: 13px;
+  height: 13px;
+}
+
+.cl-root .nvg-check {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  display: none;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent, var(--background-primary));
+}
+
+.cl-root .nvg-card.is-selected .nvg-check {
+  display: grid;
+}
+
+.cl-root .nvg-check svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------- 卡片文字 ---------- */
+.cl-root .nvg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px 10px;
+  min-width: 0;
+}
+
+.cl-root .nvg-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  color: var(--text-normal);
+}
+
+.cl-root .nvg-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--nvg-faint);
+}
+
+.cl-root .nvg-time {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cl-root .nvg-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--nvg-soft);
+  color: var(--nvg-muted);
+  font-size: 10px;
+}
+
+/* 拖动笔记卡片到左侧模块 / 收件箱时的投放反馈 */
+.volis-view .cl-navitem.is-drop-target {
+  background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+  color: var(--text-normal);
+}
+.volis-view .cl-md-tile[draggable="true"],
+.volis-view .cl-mdv-row[draggable="true"],
+.volis-view .cl-inbox-card[draggable="true"] {
+  cursor: grab;
+}
+.volis-view .cl-md-tile[draggable="true"]:active,
+.volis-view .cl-mdv-row[draggable="true"]:active,
+.volis-view .cl-inbox-card[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+/* ============================================================
+   左栏全局搜索入口
+   ============================================================ */
+.volis-view .cl-navsearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 0 0 18px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--background-modifier-hover) 55%, transparent);
+  color: var(--text-faint);
+  cursor: text;
+  user-select: none;
+  transition: border-color 0.14s ease, background-color 0.14s ease,
+    box-shadow 0.14s ease, color 0.14s ease;
+}
+
+.volis-view .cl-navsearch:hover {
+  border-color: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+}
+
+.volis-view .cl-navsearch:focus-visible {
+  outline: none;
+  border-color: var(--interactive-accent);
+  background: var(--background-primary);
+  color: var(--interactive-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+}
+
+.volis-view .cl-navsearch-ico {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.volis-view .cl-navsearch-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+.volis-view .cl-navsearch-ph {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
+.volis-view .cl-navsearch-kbd {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--text-faint);
+}
+
+.volis-view .cl-app.is-mini .cl-navsearch {
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 12px;
+  padding: 0;
+}
+
+.volis-view .cl-app.is-mini .cl-navsearch-ph,
+.volis-view .cl-app.is-mini .cl-navsearch-kbd {
+  display: none;
+}
+
+/* ============================================================
+   全局搜索弹窗 nvgs-*
+   ============================================================ */
+.modal.nvgs-modal {
+  width: min(640px, 92vw);
+  max-width: 640px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.nvgs-modal .modal-title {
+  display: none;
+}
+
+.nvgs-modal .modal-content {
+  padding: 0;
+}
+
+.nvgs-modal .nvgs-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 46px 0 14px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.nvgs-headico {
+  display: inline-flex;
+  color: var(--text-muted);
+}
+
+.nvgs-headico svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nvgs-modal .nvgs-input,
+.nvgs-modal .nvgs-input:hover,
+.nvgs-modal .nvgs-input:focus,
+.nvgs-modal .nvgs-input:focus-visible,
+.nvgs-modal .nvgs-input:active {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-normal);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.nvgs-modal .nvgs-input::placeholder {
+  color: var(--text-faint);
+}
+
+.nvgs-headcount {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-faint);
+}
+
+.nvgs-esckbd {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.nvgs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px 4px;
+}
+
+.nvgs-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.nvgs-chip:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.nvgs-chip.is-on {
+  background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+  color: var(--interactive-accent);
+  font-weight: 600;
+}
+
+.nvgs-list {
+  height: min(52vh, 420px);
+  overflow-y: auto;
+  padding: 4px 8px 10px;
+}
+
+.nvgs-ghead {
+  padding: 10px 8px 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+}
+
+.nvgs-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.nvgs-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.nvgs-row.is-sel {
+  background: color-mix(in srgb, var(--interactive-accent) 13%, transparent);
+}
+
+.nvgs-rowico {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: var(--nvgs-tint);
+  background: color-mix(in srgb, var(--nvgs-tint) 15%, transparent);
+}
+
+.nvgs-rowico svg {
+  width: 14px;
+  height: 14px;
+}
+
+.nvgs-kind-note { --nvgs-tint: #7093b3; }
+.nvgs-kind-canvas { --nvgs-tint: #7fa06d; }
+.nvgs-kind-card { --nvgs-tint: #c2a05d; }
+.nvgs-kind-module { --nvgs-tint: #9b87bc; }
+
+.theme-dark .nvgs-kind-note { --nvgs-tint: #a3c1dd; }
+.theme-dark .nvgs-kind-canvas { --nvgs-tint: #a6c492; }
+.theme-dark .nvgs-kind-card { --nvgs-tint: #d8bc83; }
+.theme-dark .nvgs-kind-module { --nvgs-tint: #bfa9dd; }
+
+.nvgs-rowmain {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nvgs-rowtitle {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-normal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nvgs-rowsub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nvgs-rowmeta {
+  flex: 0 0 auto;
+  max-width: 120px;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nvgs-rowtitle mark,
+.nvgs-rowsub mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+  color: inherit;
+}
+
+.nvgs-empty {
+  padding: 30px 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.nvgs-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--background-modifier-border);
+  font-size: 10.5px;
+  color: var(--text-faint);
+}
+
+/* 搜索结果跳转后的笔记定位高亮 */
+.volis-view .cl-md-tile.is-flash,
+.volis-view .cl-mdv-row.is-flash {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+  animation: nvg-note-flash 1.9s ease-out;
+}
+
+@keyframes nvg-note-flash {
+  0% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--interactive-accent) 28%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
